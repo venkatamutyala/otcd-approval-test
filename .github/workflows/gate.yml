@@ -1,0 +1,30 @@
+name: gate
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        default: test
+      timeout:
+        default: "15"
+  pull_request:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+env:
+  OPENTOFU_VERSION: "1.8.5"
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - id: tofu
+        uses: ./
+        with:
+          path: ${{ inputs.path || 'test' }}
+          backend_type: local
+          approval_timeout_minutes: ${{ inputs.timeout }}
+      - if: always()
+        run: echo "changes=${{ steps.tofu.outputs.changes }}"; ls -a "$GITHUB_WORKSPACE"
