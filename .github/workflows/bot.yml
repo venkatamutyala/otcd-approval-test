@@ -1,0 +1,31 @@
+name: bot approver
+on: workflow_dispatch
+permissions:
+  issues: write
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Approve as github-actions[bot] once the issue opens
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "bot approver run ${{ github.run_id }}"
+        run: |
+          (for i in $(seq 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D" --jq ".[] | select(.title == env.TITLE) | .number")
+            if [ -n "$n" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -f body=approve >/dev/null && echo "commented on #$n" && exit 0; fi
+            sleep 5
+          done; echo "issue not found") > commenter.log 2>&1 &
+      - id: gate
+        uses: docker://ghcr.io/glueops/manual-approval:v2.1.1@sha256:c2bd34743a4598778e37e6c3c9916e3aa83f35391a25ab0e405e84294f17a7c9
+        with:
+          secret: ${{ github.token }}
+          approvers: venkatamutyala,github-actions[bot]
+          minimum-approvals: 1
+          issue-title: "bot approver run ${{ github.run_id }}"
+          timeout-minutes: 4
+      - if: always()
+        run: |
+          cat commenter.log
+          echo "status=${{ steps.gate.outputs.approval-status }} by=${{ steps.gate.outputs.approved-by }}"
