@@ -18,7 +18,7 @@ jobs:
             sleep 5
           done; echo "issue not found") > commenter.log 2>&1 &
       - id: gate
-        uses: docker://ghcr.io/glueops/manual-approval:v2.1.1@sha256:c2bd34743a4598778e37e6c3c9916e3aa83f35391a25ab0e405e84294f17a7c9
+        uses: docker://ghcr.io/glueops/manual-approval:v2.1.2@sha256:122d8d4d85f1081a7b9cc57d4d030b082c325a98f19b74aeca7c6556ac5bc289
         with:
           secret: ${{ github.token }}
           approvers: venkatamutyala,github-actions[bot]
