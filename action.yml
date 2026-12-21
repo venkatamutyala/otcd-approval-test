@@ -111,10 +111,10 @@ runs:
   using: "composite"
   steps:
     - name: Checkout
-      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
     - name: tofu fmt
-      uses: dflook/tofu-fmt-check@1ae8a83029b8ad8e6c6a12834e0d3d9cd0e34d5f # v2.2.3
+      uses: dflook/tofu-fmt-check@217f229e54c371781fe9ab1939d76e3448624a5f # v3.1.3
       id: fmt-check
       with:
         path: ${{ inputs.path }}
@@ -128,7 +128,7 @@ runs:
       run: echo "Please format your tofu correctly. Use 'tofu fmt' or 'tofu fmt'"
 
     - name: tofu validate
-      uses: dflook/tofu-validate@c8302866c84a04122d6d267295cfff3a58040fce # v2.2.3
+      uses: dflook/tofu-validate@cc1e9aea7cf2215dce8f89c06f5a25f6e6c2d8d1 # v3.1.3
       id: Validation
       # By default, fail instead of resolving providers missing from the committed .terraform.lock.hcl.
       env:
@@ -140,7 +140,7 @@ runs:
         backend_config_file: ${{ inputs.backend_config_file }}
 
     - name: Test tofu-version
-      uses: dflook/tofu-version@9a5175482d81916fc46c86e2613f4ad06703bd18 # v2.2.3
+      uses: dflook/tofu-version@89702a7f1321f95cce8744285009798c0ed08040 # v3.1.3
       id: Versions
       env:
         TF_CLI_ARGS_init: ${{ inputs.lockfile_readonly == 'true' && '-lockfile=readonly' || '' }} ${{ inputs.init_args }}
@@ -152,7 +152,7 @@ runs:
 
     - name: tofu plan
       id: plan
-      uses: dflook/tofu-plan@3f5dc358343fb58cd60f83b019e810315aa8258f # v2.2.3
+      uses: dflook/tofu-plan@0f690c855ee068cc5d4e0b9f3373b9b7990e73e0 # v3.1.3
       env:
         TF_CLI_ARGS_init: ${{ inputs.lockfile_readonly == 'true' && '-lockfile=readonly' || '' }} ${{ inputs.init_args }}
       with:
@@ -320,7 +320,7 @@ runs:
     - name: tofu apply
       id: apply
       if: github.ref_name == 'main' && steps.plan.outputs.changes == 'true'
-      uses: dflook/tofu-apply@c254eb5b2e48978c05587373100d26b604c2182d # v2.2.3
+      uses: dflook/tofu-apply@cf65a333228c1a4faa7f95bdd4328bf17513e638 # v3.1.3
       env:
         TF_CLI_ARGS_init: ${{ inputs.lockfile_readonly == 'true' && '-lockfile=readonly' || '' }} ${{ inputs.init_args }}
       with:
